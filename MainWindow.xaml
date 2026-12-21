@@ -1,0 +1,105 @@
+<Window x:Class="WizNetConfig.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WizNetConfig"
+        Title="WIZnet 모듈 설정" Height="760" Width="1080" MinHeight="520" MinWidth="820"
+        WindowStartupLocation="CenterScreen" FontFamily="Malgun Gothic" FontSize="13" Loaded="OnLoaded" Closed="OnClosed">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="14,5"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <DockPanel x:Name="Toolbar" DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="검색" Click="OnSearch"/>
+            <TextBox x:Name="SearchIdBox" DockPanel.Dock="Right" Width="90" MaxLength="8" VerticalContentAlignment="Center"
+                     ToolTip="모듈에 검색 ID를 설정한 경우에만 입력하세요."/>
+            <TextBlock DockPanel.Dock="Right" Text="검색 ID" Margin="12,0,6,0" VerticalAlignment="Center"/>
+            <TextBlock Text="어댑터" Margin="0,0,6,0" VerticalAlignment="Center"/>
+            <ComboBox x:Name="AdapterBox" VerticalContentAlignment="Center" DropDownOpened="OnAdaptersOpened"/>
+        </DockPanel>
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"/>
+        <Expander DockPanel.Dock="Bottom" Header="통신 로그" Margin="0,8,0,0">
+            <TextBox x:Name="LogBox" Height="150" IsReadOnly="True" FontFamily="Consolas, Malgun Gothic" FontSize="12"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+        </Expander>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="430" MinWidth="250"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" MinWidth="340"/>
+            </Grid.ColumnDefinitions>
+            <ListView x:Name="DeviceList" SelectionMode="Single" SelectionChanged="OnDeviceSelected">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="모델" Width="90" DisplayMemberBinding="{Binding Model}"/>
+                        <GridViewColumn Header="IP" Width="110" DisplayMemberBinding="{Binding Ip}"/>
+                        <GridViewColumn Header="MAC" Width="135" DisplayMemberBinding="{Binding MacText}"/>
+                        <GridViewColumn Header="펌웨어" Width="65" DisplayMemberBinding="{Binding Version}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Center" Background="Transparent"/>
+            <TabControl Grid.Column="2">
+            <TabItem Header="설정" Padding="14,4">
+            <DockPanel Margin="8">
+                <StackPanel x:Name="Actions" DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right"
+                            Margin="0,8,0,0" IsEnabled="False">
+                    <Button Content="다시 읽기" Click="OnReload"/>
+                    <Button Content="저장 후 재시작" Click="OnSave"/>
+                </StackPanel>
+                <ScrollViewer x:Name="SettingsPanel" VerticalScrollBarVisibility="Auto" IsEnabled="False">
+                    <ItemsControl x:Name="SettingsList">
+                        <ItemsControl.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" Margin="0,10,0,4"/>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ItemsControl.GroupStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,2,10,2" IsEnabled="{Binding IsSupported}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="190"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="Label" Text="{Binding Label}" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBox x:Name="Edit" Padding="3" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="{Binding Label}"/>
+                                        <ComboBox x:Name="Choice" Visibility="Collapsed" ItemsSource="{Binding Options}"
+                                                  DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Value}"
+                                                  AutomationProperties.Name="{Binding Label}"/>
+                                        <TextBlock x:Name="ErrorText" Text="{Binding Error}" Foreground="Firebrick" FontSize="12"/>
+                                    </StackPanel>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsChoice}" Value="True">
+                                        <Setter TargetName="Edit" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="Choice" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsChanged}" Value="True">
+                                        <Setter TargetName="Label" Property="FontWeight" Value="Bold"/>
+                                        <Setter TargetName="Label" Property="Foreground" Value="RoyalBlue"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Error}" Value="{x:Null}">
+                                        <Setter TargetName="ErrorText" Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+            </TabItem>
+            <TabItem Header="데이터 수신" Padding="14,4">
+                <local:DataPanel x:Name="DataView"/>
+            </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</Window>
